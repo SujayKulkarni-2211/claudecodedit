@@ -1,0 +1,27 @@
+Synchronising pictures to music is an old goal. Photo slideshows that switch on the beat were studied two decades ago~\cite{chen2006tiling}, and Hua \emph{et al.}~\cite{hua2004amv} generated music-video-like edits from home video by matching temporal patterns in music and footage. Write-A-Video~\cite{wang2019writeavideo} assembles montages from a themed text by visual--semantic matching and idiom optimisation. More recent systems align existing video to music by beat-aware warping (MVAA~\cite{zhang2025mvaa}) or generate new footage under an LLM-written script (MV-Crafter~\cite{mvcrafter2025}, AutoMV~\cite{tang2025automv}). Agentic editors have appeared as well: VideoAgent~\cite{zhou2026videoagent} composes specialised agents, including a beat detector, to produce beat-synced edits of film footage, and an open-source Claude Code skill~\cite{abdelkarim_bse} plans an edit decision list of which clip hits which beat. Symbolic layers have long made speech video editable, through time-aligned transcripts~\cite{berthouzoz2012cuts,fried2019textbased} and, for LLMs, through structured language descriptions of shots~\cite{li2025lstoryboard}. On the perception side, broadcast standards quantify how much audio--video offset viewers detect~\cite{itu1359}, and music cognition describes the tempi listeners prefer~\cite{fraisse1982,vannoorden1999} and the hierarchical metrical grid they infer~\cite{lerdahl1983gttm,palmer1990meter}.
+
+Three gaps remain. First, beat-synced editing systems report that cuts follow the beat but do not bound the residual audio--video error or relate it to the thresholds at which viewers notice it; synchronisation is asserted rather than guaranteed. Second, the temporal structure of automatically produced edits is rarely examined against what music cognition says listeners expect, such as preferred tempo or metrical levels. Third, synchronisation is seldom verified on the final rendered file against a control that separates real alignment from chance.
+
+We address these gaps for a montage built by an LLM agent from a real camera roll. The edit is held in a beat-indexed score whose structure guarantees, by a one-line argument, that sound leads picture by less than one frame, inside the ITU detectability threshold. The score's tempo and metrical structure are read against music-cognition findings, and the guarantee is checked on the published reel with a second song as a negative control. Table~\ref{tab:lit} summarises the closest prior work.
+
+\begin{table*}[t]
+\centering
+\caption{Literature survey: closest prior work and the gap each leaves}
+\label{tab:lit}
+\footnotesize
+\begin{tabular}{p{2.8cm}p{5.0cm}p{4.2cm}p{4.2cm}}
+\toprule
+\textbf{Work} & \textbf{Approach} & \textbf{Reported outcome} & \textbf{Gap addressed here}\\
+\midrule
+Chen \emph{et al.}~\cite{chen2006tiling} & Photo slideshow composed and switched on music beats & Beat-driven presentation of consumer photos & No bound on audio--video error \\
+Hua \emph{et al.}~\cite{hua2004amv} & Temporal pattern analysis of music and home video & Automatic MV-style edits & No editable representation; no perceptual check \\
+Wang \emph{et al.}~\cite{wang2019writeavideo} & Text-to-montage by visual--semantic matching & Novices edit video by editing text & Musical timing not modelled \\
+Zhang \emph{et al.}~\cite{zhang2025mvaa} & Beat-aware warping of existing video to music & Content-preserving beat alignment & Single clip; no photo library \\
+Chen \emph{et al.}~\cite{mvcrafter2025}, Tang \emph{et al.}~\cite{tang2025automv} & LLM script with diffusion-generated footage & Synchronised generated music videos & Generated pixels, not the user's footage \\
+Zhou \emph{et al.}~\cite{zhou2026videoagent} & Multi-agent framework with a beat detector & Beat-synced film montages & Sync not bounded or measured against perception \\
+Abdelkarim~\cite{abdelkarim_bse} & Claude Code skill writing a beat-level edit decision list & Automatic beat-synced edits & No analysis of residual error \\
+Li \emph{et al.}~\cite{li2025lstoryboard} & Shots described in language for LLM editing & Better LLM shot reasoning & Speech and narrative, not music time \\
+ITU-R~\cite{itu1359}; van Noorden and Moelants~\cite{vannoorden1999} & Perceptual thresholds of A/V offset; preferred musical pulse & $+45$/$-125$\,ms detectability; resonance near 2\,Hz & Not applied to automatic montage \\
+\bottomrule
+\end{tabular}
+\end{table*}

@@ -1,0 +1,103 @@
+\subsection{The edit is a small, reproducible score}
+Re-running the planner on the rebuilt analysis produced a score of \NEvents{} events: \NSingles{} single photographs, \NBursts{} half-beat bursts, \NGrids{} grids, \NClips{} video clips, one flash, a title card and the finale (Fig.~\ref{fig:score}). It shows \NShownExec{} items in the body and \NMosaic{} in the closing mosaic over \ReelSeconds{}\,s. The reel length, both item counts and the position of every clip and of the flash match the log printed when the published reel was rendered: the slides at beats 15.5 and 30.5, the DJ dance at beat 60, each 11.5 beats long, the flash at 71.5 and two further clips at 73 and 84. Because the analysis, the planner and the renderer are deterministic, the score alone reproduces the edit.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_score.pdf}
+\caption{The executed score of the published reel drawn on the beat axis. Each bar is one event; the three long video clips are the two fast-forwarded slides and the DJ dance, which leads directly into the 0.5-beat flash. Nothing in the reel exists outside this list.}
+\label{fig:score}
+\end{figure*}
+
+Table~\ref{tab:size} compares the sizes involved. The creative content of the edit, the plan and the beat list, occupies \IntentBytes{} bytes, while the frames it describes occupy \RawBytes{} bytes uncompressed. The ratio is about \RatioRaw{} million to one, and even the H.264 file is \RatioEnc{} times larger than the plan. This is what allowed a language model to hold the whole edit in view and revise it from a sentence of feedback.
+
+\begin{table}[t]
+\centering
+\caption{Size of the edit at each level of representation}
+\label{tab:size}
+\footnotesize
+\begin{tabular}{lr}
+\toprule
+\textbf{Representation} & \textbf{Size}\\
+\midrule
+Plan (editor's choices, no beat list) & \PlanBytes{} B\\
+Beat list (\NBeats{} beats) & \BeatBytes{} B\\
+Executed score (\NEvents{} events, generated) & \ExecScoreBytes{} B\\
+Encoded reel (H.264) & \EncMB{} MB\\
+Uncompressed frames (\NFrames{} at $1080\times1920$) & \RawGB{} GB\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The beat map sits on the music}
+The guarantee of Proposition~\ref{prop:lead} is only as good as the beat map. Shifting the tracked grid across a full beat and averaging the song's onset strength at the shifted positions (Fig.~\ref{fig:onset}) gives a sharp peak at \OnsetPeakMs{}\,ms, \OnsetRatio{} times the average over all shifts. The tracked beats therefore coincide with the song's strongest onsets to within a fraction of a millisecond, and the tempo of \BPM{} beats per minute (\PeriodMs{}\,ms per beat) lies in the 500--600\,ms range that listeners find most natural~\cite{fraisse1982,vannoorden1999}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/fig_onset.pdf}
+\caption{Mean onset strength of the Gaalipata cut sampled at the tracked beats after shifting the whole grid. The peak lies at the unshifted grid, so cuts placed on the grid are placed on the music's strongest events.}
+\label{fig:onset}
+\end{figure}
+
+\subsection{Synchronisation of the published reel}
+The detector found \NCuts{} cuts in the body of the published reel. Of the \NHard{} hard cuts scheduled in the score, \NHardFound{} (\HardRecall{}\%) were found within one frame of their scheduled time. Fig.~\ref{fig:sync} and Table~\ref{tab:sync} compare the offsets of all detected cuts with the half-beat lattices of the two songs. Against Gaalipata, \GPred{}\% of the cuts fall inside the interval $[0,33.3)$\,ms predicted by Proposition~\ref{prop:lead}. Their median offset is \GMedian{}\,ms, close to the 16.7\,ms expected when beats fall at random phases within frames, and only \GNeg{}\% are negative. \GRate{}\% lie within one frame of a half beat, against \GChance{}\% expected by chance (binomial $p=\GP$). The same cuts measured against Ilahi, whose track was attached to the identical frames without re-timing, show no alignment: \IRate{}\% within one frame against \IChance{}\% by chance ($p=\IP$). The control confirms that the Gaalipata alignment comes from the score, not from the detector or the statistics.
+
+Two details deserve comment. First, the cuts that miss the predicted interval are consistent with the \NSoft{} crossfade transitions, whose largest frame change falls inside the 0.18\,s ramp rather than on its first frame, and with content changes inside the video clips. Second, the ITU band is asymmetric and wide on the sound-lagging side, so even the unaligned Ilahi cuts fall inside it \IITU{}\% of the time (Gaalipata: \GITU{}\%). Membership of the band alone is therefore weak evidence; the sharp test is the predicted one-frame interval.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/fig_sync.pdf}
+\caption{Offsets of the reel's detected cuts from the nearest half beat, positive when the sound leads. Left: the timed song, Gaalipata, with cuts concentrated in the interval predicted by Proposition~\ref{prop:lead}. Right: the same cuts against Ilahi, attached without re-timing, spread evenly.}
+\label{fig:sync}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Alignment of the published reel's cuts (n = \NCuts{}) with each song's half-beat lattice}
+\label{tab:sync}
+\footnotesize
+\begin{tabular}{lrr}
+\toprule
+ & \textbf{Gaalipata} & \textbf{Ilahi (control)}\\
+\midrule
+Tempo (beats per minute) & \BPM{} & \IBPM{}\\
+In predicted interval $[0,1/f)$ & \GPred{}\% & \IPred{}\%\\
+Within one frame of a half beat & \GRate{}\% & \IRate{}\%\\
+Expected by chance & \GChance{}\% & \IChance{}\%\\
+Binomial $p$ & $\GP$ & \IP{}\\
+Median offset (ms) & \GMedian{} & \IMedian{}\\
+Inside ITU detectability band & \GITU{}\% & \IITU{}\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The score follows the metrical hierarchy}
+Fig.~\ref{fig:meter}a classifies the \NBound{} event boundaries of the body by the strongest metrical level they fall on. If boundaries were spread evenly over half-beat slots, a four-beat cycle would place 12.5\% on the first beat of each four-beat group, 12.5\% on the third beat, 25\% on the remaining beats and 50\% on off-beats. The reel instead places \LvFourPct{}\%, \LvTwoPct{}\%, \LvBeatPct{}\% and \LvOffPct{}\% there ($\chi^2(3)=\ChiSq{}$, $p=\ChiP$): \OnBeatPct{}\% of boundaries fall on whole beats, and the strongest positions are over-represented. Of the \LvOff{} off-beat boundaries, 34 are internal cuts of bursts, which subdivide two beats into four half-beat shots; the other three are the two slide clips and the flash. This is the pattern music cognition would favour: listeners infer a hierarchical grid and judge events on its stronger levels as better fitting~\cite{lerdahl1983gttm,palmer1990meter}. Event lengths cluster on the same levels (Fig.~\ref{fig:meter}b): \LenHalf{} events of half a beat, \LenOne{} of one beat, \LenTwo{} of two and \LenFour{} of four, plus the \LenClip{} retimed clips.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/fig_meter.pdf}
+\caption{Metrical structure of the executed score. (a) Share of event boundaries at each metrical level, against an even spread over half-beat slots (black ticks). (b) Event lengths in beats.}
+\label{fig:meter}
+\end{figure}
+
+\subsection{Retiming and the variant tree}
+All three clips that were sped up for the reel had a natural length of \RtNat{} beats at their requested speed and were given 11.5-beat slots (Table~\ref{tab:retime}). The rounding changed each slot by \RtErrMs{}\,ms, inside the quarter-beat bound of \QuarterMs{}\,ms from (\ref{eq:bound}), and each clip still used \RtUsed{}\% of its source window. The variant tree delivered as designed: the three finales were joined to the single body render at 09:22, 09:25 and 09:27 UTC, attaching Gaalipata to all three took 32\,s, and the Ilahi set took 22\,s.
+
+\begin{table}[t]
+\centering
+\caption{Retiming of the three sped-up clips (beat period $T=\PeriodMs$\,ms)}
+\label{tab:retime}
+\footnotesize
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Clip} & \textbf{Source (s)} & \textbf{Speed} & \textbf{Slot (beats)} & \textbf{Source used}\\
+\midrule
+Slides 1 & 18.0 & $3\times$ & 11.5 & \RtUsed{}\%\\
+Slides 2 & 24.0 & $4\times$ & 11.5 & \RtUsed{}\%\\
+DJ dance & 9.0 & $1.5\times$ & 11.5 & \RtUsed{}\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Discussion}
+Together, our results support one reading of why an LLM agent could produce a publishable, beat-synchronous edit without editing a pixel. The agent worked on a representation whose size suits a language model, whose units are musical, and whose structure makes the most visible failure, cuts drifting off the beat, impossible by construction rather than unlikely by care. The perception literature then explains why the residual error does not matter: the picture trails the sound by under one frame, below the threshold at which viewers detect a sound-first offset, at a tempo near the pulse rate listeners prefer and with cuts concentrated on strong metrical positions. The Ilahi control shows the converse: the same frames with a different song lose all alignment, so synchronisation lives in the score's beat map rather than in the pictures.

@@ -1,0 +1,119 @@
+\subsection{Dataset description}
+We use one real, unlabelled camera roll from a team outing on 8 October 2026: a snow park in the afternoon and an illusion museum in the evening. It was shared as a single zip archive of \NMediaFiles{} files, \NImg{} photographs and \NVid{} videos (Fig.~\ref{fig:dataset}a). The \NVidEye{} videos recorded inside the museum's ``Eyelusion'' exhibit were excluded at ingestion, leaving \NItems{} analysed items with \VideoMinutes{} minutes of video. Capture times came from EXIF metadata for \NExif{} photographs, from file timestamps for \NMtime{} and from container creation times for the \NVidKept{} videos; \NOnDay{} of the \NItems{} items are dated to the outing day itself (Fig.~\ref{fig:dataset}b). Face detection found \NFaces{} faces in \NImgFaces{} photographs, and clustering grouped \NFacesAssigned{} of them into \NPeople{} recurring people. Perceptual hashing marked \NDup{} photographs as near-duplicates of a better shot of the same moment.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/fig_dataset.pdf}
+\caption{The camera roll. (a) Composition of the archive and what the analysis kept. (b) Capture times of the analysed items over the day; the dashed line marks the chapter boundary at 16:00.}
+\label{fig:dataset}
+\end{figure}
+
+\subsection{System architecture}
+Fig.~\ref{fig:arch} shows the pipeline. An \emph{analysis} stage samples video frames, detects faces with a HOG detector~\cite{dalal2005hog}, embeds them with dlib's ResNet face descriptor~\cite{king2009dlib}, computes a 64-bit DCT perceptual hash~\cite{zauner2010phash} for every photograph and scores video windows by sharpness and motion. An \emph{understanding} stage clusters face embeddings with Chinese Whispers~\cite{biemann2006cw} at a distance threshold of 0.5, marks near-duplicates (Hamming distance $\le 8$ within 10 minutes), splits the day into chapters and renders labelled contact sheets. A \emph{planner} writes the score, and a deterministic \emph{renderer} performs it frame by frame and streams the frames to an H.264 encoder.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\scriptsize, node distance=3mm and 3mm,
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=8mm, text width=13.2mm, fill=gray!6},
+  hl/.style={draw, rounded corners=2pt, align=center, minimum height=8mm, text width=13.2mm, fill=blue!8, very thick},
+  arr/.style={-{Stealth[length=2mm]}}]
+\node[box] (zip) {Camera roll\\(zip)};
+\node[box, right=of zip] (an) {Analysis\\faces, pHash,\\motion};
+\node[box, right=of an] (un) {People,\\duplicates,\\chapters};
+\node[hl, right=of un] (pl) {Score\\(beat-indexed\\plan)};
+\node[box, below=7mm of pl] (rd) {Renderer\\performs score\\$\rightarrow$ H.264};
+\node[box, left=of rd] (song) {Song\\beat tracking\\$B(\kappa)$};
+\node[box, left=of song] (rev) {Contact sheets\\with item IDs};
+\node[box, left=of rev] (ag) {Agent +\\human\\feedback};
+\draw[arr] (zip) -- (an); \draw[arr] (an) -- (un); \draw[arr] (un) -- (pl);
+\draw[arr] (pl) -- (rd); \draw[arr] (song) -- (rd);
+\draw[arr] (un.south) -- (un.south |- rev.north) -- (rev.north);
+\draw[arr] (rev) -- (ag);
+\draw[arr, dashed] (ag.north) -- ++(0,5mm) -| ($(pl.south west)+(2mm,0)$);
+\node[below=0.5mm of rd, font=\tiny] {six reels};
+\end{tikzpicture}
+\caption{Pipeline. The edit exists only as the beat-indexed score (highlighted). The agent observes the library through labelled contact sheets and revises the score, or the code that writes it, from human feedback (dashed); the renderer performs the score against the song's beat map.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{The beat-indexed score}
+Beats $\beta_0<\beta_1<\dots$ are tracked from the song cut~\cite{ellis2007beat,mcfee2015librosa}. A fractional beat index $\kappa$ is mapped to seconds by the beat map
+\begin{equation}
+B(\kappa)=\beta_{\lfloor\kappa\rfloor}+(\kappa-\lfloor\kappa\rfloor)\,(\beta_{\lfloor\kappa\rfloor+1}-\beta_{\lfloor\kappa\rfloor}).
+\label{eq:lattice}
+\end{equation}
+The score is a list of events $e=(\tau_e,\kappa_e,\ell_e,\theta_e)$: a type $\tau_e$ (single photo, half-beat burst, grid, video clip, flash, intro or finale), a start $\kappa_e$ and a length $\ell_e$ in beats, and parameters $\theta_e$ such as item IDs, focus point, clip source window and speed. Starts and lengths are restricted to half-integers, $\kappa_e,\ell_e\in\tfrac12\mathbb{Z}$, so every boundary lies on the half-beat lattice
+\begin{equation}
+\mathcal{L}=\{\,B(m/2) : m\in\mathbb{Z}_{\ge0}\,\}
+\label{eq:L}
+\end{equation}
+and the renderer shows event $e$ during $[B(\kappa_e),\,B(\kappa_e+\ell_e))$. The finale is choreographed in beats as well: the coin appears over 1.5 beats, rounds over 1.5, holds for 1, flips once over 1, holds for 1 and spins through 12 half-turns over 6.
+
+\begin{tcolorbox}[colback=blue!3, colframe=blue!40, boxrule=0.4pt, left=2pt, right=2pt, top=2pt, bottom=2pt]
+\small\textbf{In one sentence.} The reel is not stored as \RawGB{}\,GB of frames but as a \ScoreKB{}\,kB list of ``this photo, on this beat, for this many beats''; the agent edits the list and the renderer plays it like sheet music, so every cut falls on a half beat by construction.
+\end{tcolorbox}
+
+Two properties follow directly. Synchronisation is a property of the representation rather than of manual effort, because no event can start off the lattice. And the score is small enough to be read, reasoned about and rewritten in full by a language model: the published edit is \PlanBytes{} bytes of plan plus \BeatBytes{} bytes of beat times.
+
+\subsection{Synchronisation by construction}
+Let $f$ be the frame rate. The renderer shows frame $j$ at time $j/f$ and switches to event $e$ at the first frame whose time is not earlier than its scheduled start $t_e=B(\kappa_e)$. The picture therefore changes at $\hat t_e=\lceil f\,t_e\rceil/f$.
+
+\begin{proposition}[Sound always leads, by less than one frame]\label{prop:lead}
+For every event boundary of the score, $0\le \hat t_e-t_e<1/f$.
+\end{proposition}
+\noindent\emph{Proof.} For any real $x$, $0\le\lceil x\rceil-x<1$; take $x=f\,t_e$ and divide by $f$. \hfill$\square$
+
+With the song attached from the same time origin, each cut therefore follows its beat by $\delta_e=\hat t_e-t_e\in[0,1/f)$: the sound leads the picture. Broadcast research has measured how much of this viewers notice. ITU-R BT.1359 reports detectability thresholds of about $+45$\,ms to $-125$\,ms, positive meaning that sound precedes vision~\cite{itu1359}. The bound of Proposition~\ref{prop:lead} falls inside the sound-leading threshold whenever
+\begin{equation}
+\frac{1}{f}<45\ \text{ms}\quad\Longleftrightarrow\quad f>22.2\ \text{frames per second}.
+\label{eq:fps}
+\end{equation}
+At the reel's 30 frames per second the worst case is 33.3\,ms, a margin of 11.7\,ms, and if beat times are spread uniformly within frames the mean lag is $1/(2f)=16.7$\,ms. The guarantee is relative to the beat map; any error of the beat tracker itself adds to it, which is why the tracked beats are checked against the audio separately (Section~V). Synchronisation is thus a consequence of the representation: it needs no manual nudging and no per-cut check, only a correct beat map. The Ilahi reels, which reuse the Gaalipata frames without re-timing, enjoy no such guarantee and serve as the negative control in Section~V.
+
+\begin{tcolorbox}[colback=blue!3, colframe=blue!40, boxrule=0.4pt, left=2pt, right=2pt, top=2pt, bottom=2pt]
+\small\textbf{In one line.} Every cut is placed on a half beat, and a video can only change on its next frame, so the picture arrives 0 to 33\,ms after the beat; viewers start to notice sound-before-picture only at about 45\,ms~\cite{itu1359}.
+\end{tcolorbox}
+
+\subsection{How the score mirrors music cognition}
+Three properties of the score coincide with findings from music cognition. First, the tempo: the song's beat period of \PeriodMs{}\,ms (\BPM{} beats per minute) lies in the range that listeners prefer and entrain to most readily. Spontaneous tapping clusters near 500--600\,ms and the most natural pulse has been placed near 2\,Hz~\cite{fraisse1982,vannoorden1999}, so the shot rhythm of the reel is paced at the rate at which listeners most easily feel the pulse. Second, the metrical grid: in the Generative Theory of Tonal Music, meter is a hierarchy of beat levels, each twice as sparse as the one below~\cite{lerdahl1983gttm}, and listeners judge events on stronger levels as better fitting~\cite{palmer1990meter}. The score's lattice (\ref{eq:L}) is the half-beat level of such a hierarchy: apart from three retimed clips, every event lasts $\tfrac12$, 1, 2 or 4 beats, and chapter budgets are multiples of four beats. Section~V reports how the reel's cuts distribute over these levels. Third, the retiming rule below changes a clip's \emph{length} by at most a quarter beat but never moves its boundaries off the lattice, so time-stretching never costs synchronisation.
+
+\subsection{Retiming video into whole half-beats}
+A video excerpt of source length $S$ played at speed $s$ would last $S/s$ seconds. With $T$ the median beat period, the planner gives it a slot of
+\begin{equation}
+\ell=\max\!\Big(2,\ \tfrac12\,\mathrm{round}\big(2S/(sT)\big)\Big)\ \text{beats}
+\label{eq:slot}
+\end{equation}
+and keeps the requested speed, filling the slot with $s\,\ell\,T$ seconds of source. When the lower bound of 2 beats is inactive, rounding to the nearest half beat moves the slot end by at most a quarter beat,
+\begin{equation}
+\big|\,\ell\,T-S/s\,\big|\le T/4,
+\label{eq:bound}
+\end{equation}
+so at most $sT/4$ seconds of source are dropped or added: \QuarterMs{}\,ms of slot, or 0.38\,s of source at $3\times$, for this song.
+
+\subsection{Shot selection}
+Within each chapter the planner chooses photographs greedily by a gain that combines image quality, a same-scene penalty (2.5 if an already chosen photograph is within 2 minutes and within pHash distance 24), a temporal-spread penalty, and an exposure term $\sum_{i\in N_c}1/(1+e_i)$ over the people $N_c$ in the photograph, where $e_i$ counts the shots person $i$ already has. This last term has the form of the marginal gain of Thiele's sequential proportional approval voting~\cite{thiele1895,kilgour2010approval}; its fairness properties are not evaluated here and are left to future work (Section~VII). Video windows are ranked by sharpness and motion, and long clips are trimmed to their liveliest part rather than dropped.
+
+\subsection{Rendering and the variant tree}
+Each frame is composited with OpenCV and NumPy: Ken Burns moves centred on detected faces, bursts of one photograph per half beat, three-photograph grids, retimed clips, a white-pop ``flash'' shot, a mosaic of \NMosaic{} items that zooms out without aliasing by means of mip levels~\cite{williams1983mip}, and a coin finale in which a square photograph morphs into a disc through an animated signed-distance rounded square, flips to a second photograph and lands on the organisation's logo. Because the body and the finale are separate events of the score, the body was rendered once and joined to three alternative finales (bold captions, faint captions, none) by stream copy; each was then paired with two soundtracks, giving six reels from one body render.
+
+\subsection{Agent-built implementation}
+The pipeline (about 2,250 lines of Python including helper scripts) was written, run and revised by an LLM agent (Claude) over one day, from our natural-language direction. Three choices made this possible. First, the agent could not watch hundreds of items, so the understanding stage renders \emph{labelled contact sheets}: one row of face crops per person and every thumbnail stamped with its item ID. This collection-level use of speakable marks, as in Set-of-Mark prompting~\cite{yang2023som}, let the agent choose shots by name, for example the summit photograph and the DJ-dance clip for the finale and the flash. Second, media too large to move were processed where they lived: code travelled to a cloud notebook next to the data, and results came back as compact printouts and frame strips. Third, every human request became an edit of the score or a small code feature rather than manual work on frames (Table~\ref{tab:feedback}).
+
+\begin{table}[t]
+\centering
+\caption{Examples of human feedback and the change that implemented it}
+\label{tab:feedback}
+\footnotesize
+\begin{tabular}{p{3.5cm}p{4.3cm}}
+\toprule
+\textbf{Request (paraphrased)} & \textbf{Change}\\
+\midrule
+Put the DJ dance right before the ``SADHU MODE'' flash & Score: lead clip, source window and speed on the flash event\\
+Fast-forward the slides so everyone is seen & Score: clips at $3\times$ and $4\times$, slots from (\ref{eq:slot})\\
+Remove faceless climbing shots & Score: require detected people in the snow chapter\\
+More variety, no repeated moments & Code: same-scene penalty in selection\\
+Centre the coin photos so all are visible & Score: fit mode, zoom and focus per coin face\\
+Captions less prominent, or none & Score: three finale variants on one body\\
+\bottomrule
+\end{tabular}
+\end{table}

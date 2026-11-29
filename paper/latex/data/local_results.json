@@ -1,0 +1,54 @@
+{
+ "beats": 229,
+ "period_s": 0.5110000000000099,
+ "bpm": 117.4168297455946,
+ "first_beat": 0.557,
+ "song_s": 121.07002267573696,
+ "onset_at_beats": 5.442525863647461,
+ "onset_random_phase_mean": 1.4468463101267814,
+ "onset_ratio_vs_phase_null": 3.761647540277138,
+ "p_phase_perm": 0.045495450454954504,
+ "null_max": 6.212192535400391,
+ "tempogram_bpm": 117.45383522727273,
+ "ioi_cv": 0.024787838803336897,
+ "retiming": [
+  {
+   "clip": "v0027",
+   "src_s": 18.0,
+   "speed": 3.0,
+   "natural_s": 6.0,
+   "natural_beats": 11.74168297455946,
+   "slot_beats": 11.5,
+   "slot_s": 5.876500000000114,
+   "src_used_s": 17.62950000000034,
+   "src_used_frac": 0.9794166666666856,
+   "err_beats": 0.24168297455945975
+  },
+  {
+   "clip": "v0000",
+   "src_s": 24.0,
+   "speed": 4.0,
+   "natural_s": 6.0,
+   "natural_beats": 11.74168297455946,
+   "slot_beats": 11.5,
+   "slot_s": 5.876500000000114,
+   "src_used_s": 23.506000000000455,
+   "src_used_frac": 0.9794166666666856,
+   "err_beats": 0.24168297455945975
+  },
+  {
+   "clip": "v0015",
+   "src_s": 9.0,
+   "speed": 1.5,
+   "natural_s": 6.0,
+   "natural_beats": 11.74168297455946,
+   "slot_beats": 11.5,
+   "slot_s": 5.876500000000114,
+   "src_used_s": 8.81475000000017,
+   "src_used_frac": 0.9794166666666856,
+   "err_beats": 0.24168297455945975
+  }
+ ],
+ "plan_bytes_wo_beats": 2099,
+ "beat_bytes": 1571
+}

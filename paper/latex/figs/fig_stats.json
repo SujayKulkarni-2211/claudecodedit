@@ -1,0 +1,17 @@
+{
+ "boundary_levels": {
+  "4-beat group": 28,
+  "2-beat group": 21,
+  "beat": 58,
+  "off-beat (half beat)": 37
+ },
+ "n_boundaries": 144,
+ "event_lengths": {
+  "0.5": 71,
+  "1": 48,
+  "2": 3,
+  "4": 19,
+  "11.5": 3
+ },
+ "n_items_on_day": 435
+}

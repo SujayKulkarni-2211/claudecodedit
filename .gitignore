@@ -1,0 +1,21 @@
+# media and personal data never go in the repo
+work/
+media/
+*.mp4
+*.mov
+*.mp3
+*.wav
+*.m4a
+*.jpg
+*.jpeg
+*.png
+*.heic
+*.zip
+faces.npz
+manifest.json
+summary.json
+review/
+__pycache__/
+*.aux
+*.log
+*.out

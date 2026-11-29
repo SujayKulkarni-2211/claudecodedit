@@ -1,0 +1,18 @@
+All measurements are made on artefacts that already existed: the outing's media, the published reels, the plan file and the two song cuts. No data were synthesised and no new edit was produced for this paper.
+
+\subsection{Reconstruction and reproducibility}
+The cloud runtime that produced the reel had been recycled, so the analysis was rebuilt from the original zip with the same code. The planner was then run again on the rebuilt analysis, and the positions of the clip and flash events in the regenerated score were compared with those printed in the log of the original render.
+
+\subsection{Synchronisation of the published reel}
+The published Gaalipata reel (caption-free variant) was decoded at 30 frames per second and down-sampled to $96\times170$ grey-scale. A frame was marked as a cut when its mean absolute difference from the previous frame was at least $\max(8,\,3\times$ the local median over $\pm15$ frames$)$ and was the largest within $\pm2$ frames. Only cuts inside the body were analysed; the title card and the finale were excluded. For each cut we computed the signed offset $\delta$ from the nearest point of the half-beat lattice (\ref{eq:L}) to the cut, so that positive values mean the sound leads, as in ITU-R BT.1359. Proposition~\ref{prop:lead} predicts $\delta\in[0,1/30)$\,s. We report the share of cuts in that interval, the share inside the ITU detectability band, and the share of hits, a hit being $|\delta|\le 1/30$\,s. Under independent random placement the expected hit rate is the window width divided by the half-beat spacing, and significance was assessed with a one-sided binomial test against that rate. (A test over global phase shifts of all cuts was also run but cannot fall much below $p\approx0.08$ here, because a shift that keeps all cuts within one frame of the lattice preserves every hit; it is therefore not used.) The same cuts were also tested against the half-beat lattice of the Ilahi track. Because the Ilahi reels attach that track to the identical frames without re-timing, this is a negative control: real alignment should appear for Gaalipata and vanish for Ilahi.
+
+The tracked beats were checked separately against the song's onset-strength envelope~\cite{mcfee2015librosa}: the whole grid was shifted in 2\,ms steps across one beat period, and the mean onset strength at the shifted beats was recorded for each shift.
+
+\subsection{Metrical structure of the executed score}
+The planner was re-run on the rebuilt analysis to export the executed score: every event with its start and length in beats and its times under the beat map. From it we count event lengths in beats and classify each boundary by the strongest metrical level it falls on: a multiple of four beats, of two beats, a whole beat, or an off-beat half beat.
+
+\subsection{Compactness and turnaround}
+We report the size of the plan, of the beat list and of the executed score against the uncompressed and encoded size of the reel. Render and attachment times are taken from the notebook's execution log.
+
+\subsection{Computing environment}
+Analysis and measurements ran on a Google Colab CPU runtime with Python~3, OpenCV, dlib, librosa and FFmpeg; figures and the paper were produced locally.

@@ -1,0 +1,13 @@
+numpy
+opencv-python
+pillow
+pillow-heif
+tqdm
+librosa
+scipy
+matplotlib
+dlib-bin
+face_recognition_models
+# install face_recognition without its dlib dependency (dlib-bin provides it):
+#   pip install --no-deps face_recognition
+# also needs ffmpeg/ffprobe on PATH
