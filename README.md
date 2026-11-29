@@ -90,6 +90,24 @@ The core editor (1,958 lines in `analyze.py`, `sheets.py` and `render.py`) was w
 
 The code ran in Google Colab next to the media in Drive. The agent drove the notebook through the browser and read results from compact printouts and frame strips. Drive and the browser were the only general connections it used; no editing service was involved.
 
+## Watch the reels and get the data
+
+Everything is attached to the **[v1.0 release](https://github.com/SujayKulkarni-2211/claudecodedit/releases/tag/v1.0)**:
+
+| File | What it is |
+|---|---|
+| `GoodWinSun_galipata_{bold,faint,clean}_WITH_SONG.mp4` | The reel timed to Gaalipata, with three finale styles |
+| `GoodWinSun_ilahi_{bold,faint,clean}.mp4` | The same frames with Ilahi and then wind. This is the paper's control: the cuts were never re-timed to this song. |
+| `GoodWinSun_trip_raw.zip.part0`, `.part1` | **The full raw camera roll: 471 photos and 69 videos** from the GoodWinSun outing to the snow park and the illusion museum (8 Oct 2026). It is the exact input to the pipeline. GPS and location metadata were removed and nothing else was changed. |
+
+Rebuild the zip after downloading both parts:
+
+```bash
+cat GoodWinSun_trip_raw.zip.part0 GoodWinSun_trip_raw.zip.part1 > GoodWinSun_trip_raw.zip   # Windows: copy /b GoodWinSun_trip_raw.zip.part0+GoodWinSun_trip_raw.zip.part1 GoodWinSun_trip_raw.zip
+```
+
+The data is released so anyone can rerun the pipeline, check every number in the paper, or try their own editing agent on the same messy, real-world camera roll. If you build something with it, open an issue and tell us.
+
 ## Repository layout
 
 | Path | What it is |
@@ -100,6 +118,7 @@ The code ran in Google Colab next to the media in Drive. The agent drove the not
 | `pipeline/dump_score.py` | Export the executed score with beat-map times |
 | `pipeline/measure_reel.py` | Measurements used in the paper (cut detection, beat alignment, dataset stats); also contains exploratory selection-rule code not used in the paper |
 | `pipeline/build_notebook.py` | Builds the Colab notebook |
+| `notebook/GoodWinSun_Montage.ipynb` | The actual Colab notebook the agent ran, including the last cell that published the release |
 | `plans/` | The three published plans (bold, faint and clean finales) |
 | `scripts/` | Render the body once plus three finales; attach Gaalipata or Ilahi |
 | `paper/` | The paper PDF, LaTeX source, figures, result JSONs and the scripts that generate every number |
@@ -109,7 +128,7 @@ The code ran in Google Colab next to the media in Drive. The agent drove the not
 1. Put your zip of photos and videos in a Google Drive folder and open the notebook made by `pipeline/build_notebook.py` in Colab.
 2. Run the analysis: `python3 analyze.py <zip_or_folder> work && python3 sheets.py work`
 3. Write a plan (see `plans/`) and render: `python3 render.py work plan.json reel.mp4`
-4. Attach your own licensed song. Beat times can be stored in the plan (`beat_times`) or tracked from an audio file.
+4. Attach your own song. Beat times can be stored in the plan (`beat_times`) or tracked from an audio file.
 
 Requires Python 3, OpenCV, NumPy, Pillow, dlib (`dlib-bin`), `face_recognition`, librosa and ffmpeg (see `requirements.txt`).
 
@@ -129,7 +148,7 @@ Requires Python 3, OpenCV, NumPy, Pillow, dlib (`dlib-bin`), `face_recognition`,
 
 ## Privacy
 
-No photos, videos, face embeddings, per-item file lists or song audio are in this repository. People are referred to only by anonymous cluster labels. Face embeddings are computed at run time and never stored here. If you run this on group photos, ask the people in them before posting.
+The raw photos and videos are released with the agreement of the people in them, with GPS and location metadata stripped. They are attached to the release, not stored in git. Face embeddings and per-person identities are not released: the paper refers to people only by anonymous cluster labels. The songs belong to their rights holders and are included only in the finished reels. If you run this on your own group photos, ask the people in them before posting.
 
 ## Citation
 
