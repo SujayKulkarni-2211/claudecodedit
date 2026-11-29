@@ -1,4 +1,8 @@
-# Edit the Score, Not the Pixels
+# ClaudeCodedIt
+
+*Claude Code edit, or Claude coded it. Both are true.*
+
+Code and paper for **"Edit the Score, Not the Pixels"**: how an LLM agent built its own video editor and cut a snow-park trip into beat-synced reels.
 
 **An LLM agent built a complete video editor from scratch and used it to turn a raw camera roll of 540 photos and videos into publishable, beat-synced reels.** No video-editing app, template or editing plug-in was used. The agent wrote 1,958 lines of core analysis, planning and rendering code on general-purpose libraries, revised it through 11 versions from plain-language feedback, and delivered six reels **128 minutes after its first code upload**.
 
@@ -134,6 +138,6 @@ No photos, videos, face embeddings, per-item file lists or song audio are in thi
   title  = {Edit the Score, Not the Pixels: An LLM Agent Builds a Video Editor from Scratch and Delivers Provably Imperceptible Beat Synchronisation},
   author = {Kulkarni, Sujay V},
   year   = {2026},
-  note   = {GoodWinSun. https://github.com/SujayKulkarni-2211/edit-the-score}
+  note   = {GoodWinSun. https://github.com/SujayKulkarni-2211/claudecodedit}
 }
 ```
