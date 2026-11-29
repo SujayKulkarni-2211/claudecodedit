@@ -1,16 +1,25 @@
 # Edit the Score, Not the Pixels
 
-**An LLM agent built a beat-synchronous reel from a raw camera roll without ever editing a pixel.** The whole edit is a 3.7 kB *score*: which photo goes on which beat, for how many beats. A deterministic renderer performs that score like sheet music.
+**An LLM agent built a complete video editor from scratch and used it to turn a raw camera roll of 540 photos and videos into publishable, beat-synced reels.** No video-editing app, template or editing plug-in was used. The agent wrote 1,958 lines of core analysis, planning and rendering code on general-purpose libraries, revised it through 11 versions from plain-language feedback, and delivered six reels **128 minutes after its first code upload**.
 
-📄 **Paper:** [`paper/Edit_the_Score_paper.pdf`](paper/Edit_the_Score_paper.pdf) (IEEE format, 8 pages; LaTeX source in [`paper/latex`](paper/latex))
+📄 **Paper:** [`paper/Edit_the_Score_paper.pdf`](paper/Edit_the_Score_paper.pdf) (IEEE format, 9 pages; LaTeX source in [`paper/latex`](paper/latex))
 
 ---
 
 ## The idea in 30 seconds
 
-- A 2-minute reel is **22.7 GB** of raw frames. Our edit of it is a **3,670-byte plan**, about 6 million times smaller. An AI can read and rewrite the whole plan in one go; it can't do that with 22 GB of frames.
-- Every cut in the plan sits on a **half beat** of the song. A video can only change on its next frame, so each cut lands **0–33 ms after the beat**, and the sound always comes first.
-- The broadcast standard ITU-R BT.1359 puts the point where viewers start noticing sound-before-picture at about **45 ms**. So the sync is **imperceptible by construction** at any frame rate above **22.2 fps**. The proof is one line: `0 ≤ ⌈f·t⌉/f − t < 1/f`.
+- **Built from scratch.** The agent wrote every part of the editor itself:
+  - face clustering to find who is who, with no labels
+  - near-duplicate detection
+  - a beat-indexed planner
+  - clip retiming
+  - a frame-by-frame renderer
+
+  It used only NumPy/OpenCV, dlib, librosa and ffmpeg. The build is reconstructed from the agent's own file timestamps.
+- **Edit the score, not the pixels.** A 2-minute reel is **22.7 GB** of raw frames. The whole edit is a **3,670-byte plan** ("this photo, on this beat, for this many beats"), about 6 million times smaller. The agent edits the plan, and a renderer performs it like sheet music.
+- **Sync guaranteed by construction.** Every cut sits on a half beat, and video can only change on its next frame. So the picture lands **0–33 ms after the beat**, with the sound always first. Viewers only notice sound-before-picture at about **45 ms** (ITU-R BT.1359), so the sync is imperceptible at any frame rate above **22.2 fps**. The proof is one line: `0 ≤ ⌈f·t⌉/f − t < 1/f`.
+
+To our knowledge, this is the first account combining an agent-built editor, a provable perceptual sync bound, and its verification on the delivered file.
 
 ## What we measured on the published reel
 
@@ -26,6 +35,10 @@
 - The tempo is **117.4 bpm**, a 511 ms beat, inside the 500–600 ms range listeners prefer.
 - **74.3%** of cuts land on whole beats, against 50% if they were spread evenly. Strong metrical positions are favoured (χ² p = 5.8 × 10⁻⁸), matching what music cognition predicts.
 - The score is reproducible: re-running the analysis and planner gives the same reel layout, clip positions and item counts as the original render log.
+- **People (secondary finding):**
+  - Face clustering plus an exposure term (`Σ 1/(1 + shots so far)`) evened out shots for the two most-photographed people: **55 each**, even though one is in 39% more photos.
+  - Weighted by face size and layout, attention still differs **1.56×**. Equal seats are not equal attention.
+  - The exposure term has the form of Thiele's sequential proportional approval voting, which explains the limit: such rules count seats, not their size.
 
 ## How it works
 
@@ -67,11 +80,11 @@ camera roll (zip) ─► analyze.py ─► sheets.py ─► planner (render.py) 
 
 ## Built by an agent
 
-The pipeline (about 2,250 lines of Python) was written, run and revised over one day by **Claude** (Anthropic) from natural-language direction. Each piece of feedback became an edit of the score or a small code feature. Two examples:
+The core editor (1,958 lines in `analyze.py`, `sheets.py` and `render.py`) was written, run and revised by **Claude** (Anthropic) from natural-language direction. The build history is reconstructed from file timestamps: the first draft reel came 38 minutes after the first code upload, and the six published reels after 128 minutes. Each piece of feedback became an edit of the score or a small code feature. Two examples:
 - "Put the DJ dance right before the SADHU MODE flash" became a `lead_clip` on the flash event.
 - "Fast-forward the slides" became clips at 3× and 4×, retimed onto the lattice.
 
-The code ran in Google Colab next to the media in Drive. The agent drove the notebook through the browser and read results from compact printouts and frame strips.
+The code ran in Google Colab next to the media in Drive. The agent drove the notebook through the browser and read results from compact printouts and frame strips. Drive and the browser were the only general connections it used; no editing service was involved.
 
 ## Repository layout
 
@@ -101,7 +114,7 @@ Requires Python 3, OpenCV, NumPy, Pillow, dlib (`dlib-bin`), `face_recognition`,
 - **Single case study:** one camera roll, one timed song, one control.
 - **Assumptions behind the sync guarantee:** it is exact relative to the beat map. It inherits any beat-tracker error and assumes audio and video start together.
 - **Correspondences, not a study:** the ITU thresholds were measured on broadcast material, and the music-cognition links are correspondences, not a listening study.
-- **Uneven screen time:** shot selection was hand-tuned from feedback, and the reel visibly gives some people more of it. Fair screen time is future work (see below).
+- **Uneven screen time:** shot selection was hand-tuned from feedback; equal shots did not give equal attention (see the people finding above).
 - **Fragile setup:** the agent ran Colab through a browser, which works but breaks easily.
 
 ## Future work
@@ -118,7 +131,7 @@ No photos, videos, face embeddings, per-item file lists or song audio are in thi
 
 ```bibtex
 @misc{kulkarni2026editthescore,
-  title  = {Edit the Score, Not the Pixels: An LLM Agent That Builds and Performs a Beat-Synchronous Montage from a Raw Camera Roll},
+  title  = {Edit the Score, Not the Pixels: An LLM Agent Builds a Video Editor from Scratch and Delivers Provably Imperceptible Beat Synchronisation},
   author = {Kulkarni, Sujay V},
   year   = {2026},
   note   = {GoodWinSun. https://github.com/SujayKulkarni-2211/edit-the-score}

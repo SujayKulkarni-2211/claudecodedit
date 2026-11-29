@@ -1,3 +1,13 @@
+\subsection{An editor built from scratch in about two hours}
+Fig.~\ref{fig:build} reconstructs the build from the creation times of the agent's own files. The first code was uploaded 14 minutes after the notebook was created. Between the first and the last code upload, \CodeSpanMin{} minutes apart, the agent published \CodeVersions{} versions of the code and wrote \PlanFiles{} plan files in response to our feedback on previews and rendered reels. The first complete draft reel appeared \FirstReelMin{} minutes after the first code upload, the published Gaalipata reels \PublishedMin{} minutes after it, and all six final reels \AllReelsMin{} minutes after it; \VideosWritten{} video files were written in total, one of them a failed render that the agent replaced. The final editor comprises \CoreLines{} lines in three core modules with \CoreDefs{} top-level functions and classes (Table~\ref{tab:build}). Within this time the agent wrote face clustering, duplicate detection, beat-indexed planning, retiming and a procedural renderer, none of which existed for this library before the session.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_build.pdf}
+\caption{The build, reconstructed from file creation times. Top: each published code version. Middle: plan files (larger dots mark sets of three finale variants). Bottom: video files written, from the first draft reel to the six published reels (blue); the cross marks a failed render.}
+\label{fig:build}
+\end{figure*}
+
 \subsection{The edit is a small, reproducible score}
 Re-running the planner on the rebuilt analysis produced a score of \NEvents{} events: \NSingles{} single photographs, \NBursts{} half-beat bursts, \NGrids{} grids, \NClips{} video clips, one flash, a title card and the finale (Fig.~\ref{fig:score}). It shows \NShownExec{} items in the body and \NMosaic{} in the closing mosaic over \ReelSeconds{}\,s. The reel length, both item counts and the position of every clip and of the flash match the log printed when the published reel was rendered: the slides at beats 15.5 and 30.5, the DJ dance at beat 60, each 11.5 beats long, the flash at 71.5 and two further clips at 73 and 84. Because the analysis, the planner and the renderer are deterministic, the score alone reproduces the edit.
 
@@ -80,6 +90,16 @@ Fig.~\ref{fig:meter}a classifies the \NBound{} event boundaries of the body by t
 \label{fig:meter}
 \end{figure}
 
+\subsection{Who appears: equal seats are not equal attention}
+The people-aware term (\ref{eq:exposure}) did what its form predicts. The most-photographed person appears in \CandTop{} candidate photographs and the second in \CandSecond{}, so the first has \CandRatioPct{}\% more, yet the reel gives each exactly \SeatTop{} shots; their shares move from \TopCandShare{}\% and \SecondCandShare{}\% of the candidates to \SecondSeatShare{}\% of the seats each (Fig.~\ref{fig:people}). Their on-screen seconds are close as well (\PresTop{}\,s and \PresSecond{}\,s). Weighted by face size and layout as in Section~III, however, the first receives \AttRatio{} times the attention of the second, and attention per seat varies by a factor of \SeatAttSpread{} between the 90th and 10th percentiles. A seat can be a two-beat full-frame close-up or one small face in a half-beat burst shot. This matches the limitation that the social-choice reading predicts: rules of Thiele's family count seats, and proportional rules for items of unequal size require a different mechanism~\cite{peters2021pb}. It also matches our own impression on watching the reel that some people seemed more prominent than others.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/fig_people.pdf}
+\caption{Each person's share of the candidate photographs, of the reel's shots, and of its attention (on-screen time weighted by layout and face size). The selection evened out shots for the two most-photographed people, but attention stayed unequal.}
+\label{fig:people}
+\end{figure}
+
 \subsection{Retiming and the variant tree}
 All three clips that were sped up for the reel had a natural length of \RtNat{} beats at their requested speed and were given 11.5-beat slots (Table~\ref{tab:retime}). The rounding changed each slot by \RtErrMs{}\,ms, inside the quarter-beat bound of \QuarterMs{}\,ms from (\ref{eq:bound}), and each clip still used \RtUsed{}\% of its source window. The variant tree delivered as designed: the three finales were joined to the single body render at 09:22, 09:25 and 09:27 UTC, attaching Gaalipata to all three took 32\,s, and the Ilahi set took 22\,s.
 
@@ -100,4 +120,4 @@ DJ dance & 9.0 & $1.5\times$ & 11.5 & \RtUsed{}\%\\
 \end{table}
 
 \subsection{Discussion}
-Together, our results support one reading of why an LLM agent could produce a publishable, beat-synchronous edit without editing a pixel. The agent worked on a representation whose size suits a language model, whose units are musical, and whose structure makes the most visible failure, cuts drifting off the beat, impossible by construction rather than unlikely by care. The perception literature then explains why the residual error does not matter: the picture trails the sound by under one frame, below the threshold at which viewers detect a sound-first offset, at a tempo near the pulse rate listeners prefer and with cuts concentrated on strong metrical positions. The Ilahi control shows the converse: the same frames with a different song lose all alignment, so synchronisation lives in the score's beat map rather than in the pictures.
+Together, our results support one reading of why an LLM agent could build an editor from scratch and produce a publishable, beat-synchronous edit without editing a pixel. The agent worked on a representation whose size suits a language model, whose units are musical, and whose structure makes the most visible failure, cuts drifting off the beat, impossible by construction rather than unlikely by care. The perception literature then explains why the residual error does not matter: the picture trails the sound by under one frame, below the threshold at which viewers detect a sound-first offset, at a tempo near the pulse rate listeners prefer and with cuts concentrated on strong metrical positions. The Ilahi control shows the converse: the same frames with a different song lose all alignment, so synchronisation lives in the score's beat map rather than in the pictures. The people analysis shows where the representation is still too coarse: a seat is a unit of the score, but attention is a property of the pixels.

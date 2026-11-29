@@ -1,5 +1,8 @@
 All measurements are made on artefacts that already existed: the outing's media, the published reels, the plan file and the two song cuts. No data were synthesised and no new edit was produced for this paper.
 
+\subsection{Build history}
+The build was reconstructed from the creation times that the cloud drive recorded for every code folder, plan file and video file the agent wrote, and from the line counts of the final modules.
+
 \subsection{Reconstruction and reproducibility}
 The cloud runtime that produced the reel had been recycled, so the analysis was rebuilt from the original zip with the same code. The planner was then run again on the rebuilt analysis, and the positions of the clip and flash events in the regenerated score were compared with those printed in the log of the original render.
 
@@ -10,6 +13,9 @@ The tracked beats were checked separately against the song's onset-strength enve
 
 \subsection{Metrical structure of the executed score}
 The planner was re-run on the rebuilt analysis to export the executed score: every event with its start and length in beats and its times under the beat map. From it we count event lengths in beats and classify each boundary by the strongest metrical level it falls on: a multiple of four beats, of two beats, a whole beat, or an off-beat half beat.
+
+\subsection{Who appears}
+For the executed score we counted, for each person, the shots in which they appear (seats), their seconds on screen, and their attention as defined in Section~III: on-screen duration times layout factor (1 for full-frame shots, $\tfrac13$ for grid tiles) times the fraction of the displayed 9:16 frame covered by their face boxes. Video clips carry no face labels and are excluded from these counts.
 
 \subsection{Compactness and turnaround}
 We report the size of the plan, of the beat list and of the executed score against the uncompressed and encoded size of the reel. Render and attachment times are taken from the notebook's execution log.

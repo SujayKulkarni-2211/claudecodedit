@@ -1,0 +1,11 @@
+{"source": "Google Drive createdTime metadata of the montage folder (UTC, 2026-11-29); local plan file mtimes",
+ "notebook_created": "07:11",
+ "code_versions": {"v1": "07:25", "v2": "07:51", "v3": "07:57", "v4": "08:12", "v5": "08:16", "v6": "08:27", "v7": "08:30", "v8": "08:31", "v9": "09:00", "v10": "09:06", "v11": "09:08"},
+ "plans": {"plan": "07:51", "plan_v2": "08:11", "plan_v3": "08:27", "plan_v4": "08:27", "plan_v5": "08:29", "plan_final_x3": "08:31", "plan_aakasha_x3": "09:06", "plan_ilahi_x3": "09:06", "plan_galipata_x3": "09:08"},
+ "videos": [["GoodWinSun_reel", "08:03", "draft render"], ["GoodWinSun_reel_v2", "08:18", "draft render"], ["GoodWinSun_reel_final", "08:29", "failed render (1.8 MB)"],
+            ["GoodWinSun_reel_bold", "08:40", "84 s reel"], ["GoodWinSun_reel_faint", "08:43", "84 s reel"], ["GoodWinSun_reel_clean", "08:46", "84 s reel"],
+            ["GoodWinSun_galipata_bold", "09:22", "published body + finale"], ["GoodWinSun_galipata_faint", "09:25", "published body + finale"], ["GoodWinSun_galipata_clean", "09:27", "published body + finale"],
+            ["galipata_bold_WITH_SONG", "09:28", "song attached"], ["galipata_faint_WITH_SONG", "09:28", "song attached"], ["galipata_clean_WITH_SONG", "09:28", "song attached"],
+            ["GoodWinSun_ilahi_bold", "09:32", "song attached"], ["GoodWinSun_ilahi_faint", "09:32", "song attached"], ["GoodWinSun_ilahi_clean", "09:33", "song attached"]],
+ "core_lines": {"analyze.py": 347, "sheets.py": 299, "render.py": 1312},
+ "core_top_level_defs": {"analyze.py": 14, "sheets.py": 10, "render.py": 25}}

@@ -85,6 +85,33 @@ N = {
     'LenClip': str(F['event_lengths'].get('11.5', 0)),
     'RtNat': f"{rt['natural_beats']:.2f}", 'RtErrMs': f"{rt['err_beats'] * T * 1000:.1f}", 'RtUsed': f"{rt['src_used_frac'] * 100:.1f}",
 }
+B = json.load(open('data/build_timeline.json'))
+_m = lambda t: int(t[:2]) * 60 + int(t[3:])
+_first = _m(B['code_versions']['v1'])
+N.update({
+    'CodeVersions': str(len(B['code_versions'])), 'CodeSpanMin': str(_m(B['code_versions']['v11']) - _first),
+    'FirstReelMin': str(_m(B['videos'][0][1]) - _first),
+    'PublishedMin': str(_m('09:22') - _first), 'AllReelsMin': str(_m(B['videos'][-1][1]) - _first),
+    'VideosWritten': str(len(B['videos'])),
+    'PlanFiles': str(sum(3 if k.endswith('x3') else 1 for k in B['plans'])),
+    'CoreLines': fmt_int(sum(B['core_lines'].values())), 'CoreDefs': str(sum(B['core_top_level_defs'].values())),
+    'LinesAnalyze': str(B['core_lines']['analyze.py']), 'LinesSheets': str(B['core_lines']['sheets.py']),
+    'LinesRender': fmt_int(B['core_lines']['render.py']),
+})
+ex = R['executed']; cp = R['candidates_per_person']
+_st = sum(ex['seats'].values()); _ct = sum(cp.values())
+N.update({
+    'SeatTop': str(ex['seats']['P01']), 'SeatSecond': str(ex['seats']['P02']),
+    'CandTop': str(cp['P01']), 'CandSecond': str(cp['P02']),
+    'CandRatioPct': f"{(cp['P01'] / cp['P02'] - 1) * 100:.0f}",
+    'AttRatio': f"{ex['attention']['P01'] / ex['attention']['P02']:.2f}",
+    'PresTop': f"{ex['presence_s']['P01']:.1f}", 'PresSecond': f"{ex['presence_s']['P02']:.1f}",
+    'SeatAttSpread': f"{ex['seat_attention_p90_p10']:.0f}",
+    'GiniSeats': f"{ex['gini_seats']:.2f}", 'GiniAtt': f"{ex['gini_attention']:.2f}",
+    'MinSeats': str(ex['min_seats']), 'SeatTotal': str(_st),
+    'TopCandShare': f"{cp['P01'] / _ct * 100:.1f}", 'TopSeatShare': f"{ex['seats']['P01'] / _st * 100:.1f}",
+    'SecondCandShare': f"{cp['P02'] / _ct * 100:.1f}", 'SecondSeatShare': f"{ex['seats']['P02'] / _st * 100:.1f}",
+})
 with open('numbers.tex', 'w') as f:
     for k, v in N.items():
         f.write(f'\\newcommand{{\\{k}}}{{{v}}}\n')

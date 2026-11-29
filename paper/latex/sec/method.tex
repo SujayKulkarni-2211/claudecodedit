@@ -90,14 +90,37 @@ and keeps the requested speed, filling the slot with $s\,\ell\,T$ seconds of sou
 \end{equation}
 so at most $sT/4$ seconds of source are dropped or added: \QuarterMs{}\,ms of slot, or 0.38\,s of source at $3\times$, for this song.
 
-\subsection{Shot selection}
-Within each chapter the planner chooses photographs greedily by a gain that combines image quality, a same-scene penalty (2.5 if an already chosen photograph is within 2 minutes and within pHash distance 24), a temporal-spread penalty, and an exposure term $\sum_{i\in N_c}1/(1+e_i)$ over the people $N_c$ in the photograph, where $e_i$ counts the shots person $i$ already has. This last term has the form of the marginal gain of Thiele's sequential proportional approval voting~\cite{thiele1895,kilgour2010approval}; its fairness properties are not evaluated here and are left to future work (Section~VII). Video windows are ranked by sharpness and motion, and long clips are trimmed to their liveliest part rather than dropped.
+\subsection{People-aware shot selection}
+Within each chapter the planner chooses photographs greedily. Let $N_c$ be the people detected in photograph $c$ and $e_i$ the number of shots person $i$ already has. The gain combines image quality $q_c$, a same-scene penalty (2.5 if an already chosen photograph is within 2 minutes and within pHash distance 24), a temporal-spread penalty, and an exposure term
+\begin{equation}
+\Delta(c)=\sum_{i\in N_c}\frac{1}{1+e_i},
+\label{eq:exposure}
+\end{equation}
+so a person's first shot counts 1, the second $\tfrac12$, the third $\tfrac13$. The agent arrived at this term while tuning the edit from feedback; it has exactly the form of the marginal gain of Thiele's sequential proportional approval voting~\cite{thiele1895,kilgour2010approval}, if each person is read as a voter who ``approves'' the photographs they appear in and the reel's shots as the seats of a committee. The identification is useful because it carries a known limitation: such rules count seats, not their size~\cite{peters2021pb}. Section~V measures what this means for the reel. Video windows are ranked by sharpness and motion, and long clips are trimmed to their liveliest part rather than dropped.
 
 \subsection{Rendering and the variant tree}
 Each frame is composited with OpenCV and NumPy: Ken Burns moves centred on detected faces, bursts of one photograph per half beat, three-photograph grids, retimed clips, a white-pop ``flash'' shot, a mosaic of \NMosaic{} items that zooms out without aliasing by means of mip levels~\cite{williams1983mip}, and a coin finale in which a square photograph morphs into a disc through an animated signed-distance rounded square, flips to a second photograph and lands on the organisation's logo. Because the body and the finale are separate events of the score, the body was rendered once and joined to three alternative finales (bold captions, faint captions, none) by stream copy; each was then paired with two soundtracks, giving six reels from one body render.
 
 \subsection{Agent-built implementation}
-The pipeline (about 2,250 lines of Python including helper scripts) was written, run and revised by an LLM agent (Claude) over one day, from our natural-language direction. Three choices made this possible. First, the agent could not watch hundreds of items, so the understanding stage renders \emph{labelled contact sheets}: one row of face crops per person and every thumbnail stamped with its item ID. This collection-level use of speakable marks, as in Set-of-Mark prompting~\cite{yang2023som}, let the agent choose shots by name, for example the summit photograph and the DJ-dance clip for the finale and the flash. Second, media too large to move were processed where they lived: code travelled to a cloud notebook next to the data, and results came back as compact printouts and frame strips. Third, every human request became an edit of the score or a small code feature rather than manual work on frames (Table~\ref{tab:feedback}).
+The editor was written, run and revised by an LLM agent (Claude) from our plain-language direction, with no existing code to start from. It was built from scratch in the following sense. No video-editing application, template, editing plug-in or editing-specific service was used. The agent wrote the analysis, people discovery, planning and rendering itself (Table~\ref{tab:build}) on general-purpose libraries: NumPy and OpenCV for images, dlib for face detection and description~\cite{king2009dlib}, librosa for beat tracking~\cite{mcfee2015librosa} and FFmpeg for decoding, encoding and attaching audio. Two general connections were used to reach the data: files moved through our cloud drive, and the agent operated a hosted notebook next to the media through a browser, reading results as compact printouts and frame strips.
+
+\begin{table}[t]
+\centering
+\caption{Components written by the agent (core modules)}
+\label{tab:build}
+\footnotesize
+\begin{tabular}{p{1.45cm}rp{5.0cm}}
+\toprule
+\textbf{Module} & \textbf{Lines} & \textbf{What the agent built}\\
+\midrule
+analyze.py & \LinesAnalyze{} & Capture-time recovery, face detection and embedding, perceptual hashing, video frame sampling and motion scoring, per-item cache\\
+sheets.py & \LinesSheets{} & People discovery by graph clustering, near-duplicate detection, chapters, labelled contact sheets, video windows\\
+render.py & \LinesRender{} & Beat map, people-aware planner that writes the score, clip retiming, procedural renderer (bursts, grids, flash, mosaic zoom, coin finale), variant tree\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three choices made this possible. First, the agent could not watch hundreds of items, so the understanding stage renders \emph{labelled contact sheets}: one row of face crops per person and every thumbnail stamped with its item ID. This collection-level use of speakable marks, as in Set-of-Mark prompting~\cite{yang2023som}, let the agent choose shots by name, for example the summit photograph and the DJ-dance clip for the finale and the flash. Second, media too large to move were processed where they lived: code travelled to the notebook next to the data. Third, every human request became an edit of the score or a small code feature rather than manual work on frames (Table~\ref{tab:feedback}).
 
 \begin{table}[t]
 \centering
