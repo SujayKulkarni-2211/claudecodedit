@@ -148,7 +148,7 @@ Requires Python 3, OpenCV, NumPy, Pillow, dlib (`dlib-bin`), `face_recognition`,
 
 ## Privacy
 
-The raw photos and videos are released with the agreement of the people in them, with GPS and location metadata stripped. They are attached to the release, not stored in git. Face embeddings and per-person identities are not released: the paper refers to people only by anonymous cluster labels. The songs belong to their rights holders and are included only in the finished reels. If you run this on your own group photos, ask the people in them before posting.
+The raw photos and videos are released which are to be used only after informing the authors or the image owners, the GPS and location metadata stripped. They are attached to the release, not stored in git. Face embeddings and per-person identities are not released: the paper refers to people only by anonymous cluster labels. The songs belong to their rights holders and are included only in the finished reels. If you run this on your own group photos, ask the people in them before posting.
 
 ## Citation
 
